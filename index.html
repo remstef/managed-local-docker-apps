@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Local Server (Docker) Apps</title>
+<link rel="icon" type="image/x-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22169%22%20height%3D%22169%22%3E%3Ccircle%20fill%3D%22%236494ED%22%20stroke%3D%22%236494ED%22%20stroke-width%3D%225%22%20cx%3D%2284%22%20cy%3D%2284%22%20r%3D%2220%22%20%2F%3E%3Ccircle%20fill%3D%22%236494ED%22%20stroke%3D%22%236494ED%22%20stroke-width%3D%225%22%20cx%3D%2235%22%20cy%3D%22113%22%20r%3D%229%22%3E%3CanimateTransform%20repeatCount%3D%221%22%20attributeName%3D%22transform%22%20begin%3D%220s%22%20dur%3D%221.5s%22%20type%3D%22rotate%22%20from%3D%220%2084%2084%22%20to%3D%22360%2084%2084%22%20%2F%3E%3C%2Fcircle%3E%3Cellipse%20fill%3D%22none%22%20stroke%3D%22%236494ED%22%20stroke-width%3D%226%22%20cx%3D%2284%22%20cy%3D%2284%22%20rx%3D%2258%22%20ry%3D%2257%22%20%2F%3E%3C%2Fsvg%3E">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<!-- Tailwind CSS + DaisyUI CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script> -->
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5.1.12/daisyui.min.css" rel="stylesheet" type="text/css" />
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5.1.12/themes.min.css" rel="stylesheet" type="text/css" />
+
+<!-- Babel to compile React & ReactDOM -->
+<script src="https://unpkg.com/@babel/standalone/babel.min.js" crossorigin></script>
+
+<!-- Import map to resolve bare module specifiers -->
+<!-- Note: when deploying, replace “development.js" with “production.min.js". -->
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@19",
+    "react-dom": "https://esm.sh/react-dom@19/client",
+    "daisyui": "https://esm.sh/daisyui@5"
+  }
+}
+</script>
+
+<!-- export React to global scope -->
+<!-- set up tailwind config -->
+<script type="module" id="window-export-module">
+import React from "react";
+import daisyui from "daisyui";
+window.React = React;
+window.daisyui = daisyui;
+window.onload = () => {
+  window.tailwind.config = {
+    plugins: [ daisyui ],
+    daisyui: {
+      themes: true, // enables all built-in themes
+    },
+  }
+}
+</script>
+</head>
+<body data-theme="light">
+  <div id="root"></div>
+</body>
+
+<!-- React JSX code compiled by Babel -->
+<script type="text/babel" data-type="module">
+
+import { useState, useEffect, useRef } from 'react';
+import { createRoot } from 'react-dom';
+
+export function CardElement({ children, title }){
+  return (
+    <div className="card w-96 bg-base-100 shadow-xl m-1">
+      <div className="card-body">
+        { title ? <h2 className="card-title">{title}</h2> : null }
+        { children }
+      </div>
+    </div>
+  );
+}
+
+export function ThemeSwitcherCard() {
+
+  const themes = [
+    "light",
+    "dark",
+    "cupcake",
+    "bumblebee",
+    "emerald",
+    "corporate",
+    "synthwave",
+    "retro",
+    "cyberpunk",
+    "valentine",
+    "halloween",
+    "garden",
+    "forest",
+    "aqua",
+    "lofi",
+    "pastel",
+    "fantasy",
+    "wireframe",
+    "black",
+    "luxury",
+    "dracula",
+    "cmyk",
+    "autumn",
+    "business",
+    "acid",
+    "lemonade",
+    "night",
+    "coffee",
+    "winter"
+  ];
+
+  const [theme, setTheme] = useState("corporate");
+
+  const changeTheme = (newTheme) => {
+    setTheme(newTheme);
+    document.body.setAttribute("data-theme", newTheme);
+  };
+
+  const handleThemeChange = (e) => {
+    const newTheme = e.target.value;
+    changeTheme(newTheme);
+  };
+
+  useEffect(()=>{
+    const userPrefersDarkTheme = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    if (userPrefersDarkTheme){
+      changeTheme("business");
+    }
+  },[ ]);
+
+  return (
+    <CardElement title="Theme Switcher">
+      <select
+        className="select select-bordered w-full"
+        value={theme}
+        onChange={handleThemeChange}
+      >
+        { themes.map(t => <option key={t} value={t}> {t} </option> ) }
+      </select>
+      <p className="mt-4">
+        Current theme: <span className="font-bold">{theme}</span>
+      </p>
+      <button className="btn btn-primary mt-4">A Primary Color Example Button</button>
+      <button className="btn btn-secondary mt-4">A Secondary Color Example Button</button>
+    </CardElement>
+  );
+
+}
+
+export function AppAvailabilityCheckerCard({ name, url }) {
+  
+  const [ appIsAvailable, setAppIsAvailable ] = useState(false);
+  const [ checkIsRunning, setCheckIsRunning ] = useState(false);
+
+  // const checkLink = async url => (await fetch(url)).ok;
+  async function checkLink(url) {
+    console.log(`checking ${name} (${url})`)
+    return fetch(url, {
+      method: 'GET',
+      mode: 'cors',  // Enable CORS
+      credentials: 'omit',
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Accept': '*/*'
+      }
+    })
+    .then(response => {
+      return response.ok;
+    })
+    .catch(err => {
+      return false;
+    });
+  };
+
+  // export for debugging purposes
+  window.__checklink = checkLink;
+
+  async function checkAvailability(url){
+    return await checkLink(url)
+    .then(res => setAppIsAvailable(res))
+    .catch(err => setAppIsAvailable(false));
+  }
+
+  async function checkAvailabilityManually(url){
+    setCheckIsRunning(true);
+    await checkAvailability(url)
+    .finally(() => setCheckIsRunning(false))
+  }
+
+  useEffect(() => {
+    // Run initially
+    checkAvailability(url);
+
+    // Set up interval to run continous check every 8 seconds
+    const intervalId = setInterval(() => checkAvailability(url), 8000);
+    
+    // Cleanup function to clear interval when component unmounts
+    return () => clearInterval(intervalId);
+  }, [ ]);
+
+  return (
+    <CardElement>
+      <p className="mt-4">
+        <a href={url} className="link link-accent" >{name}</a> is available: { checkIsRunning ? <span className="loading loading-spinner text-info"></span> : <span className="font-bold">{ appIsAvailable ? "yes" : "no"}</span> }
+      </p>
+      <button className="btn btn-primary mt-4" onClick={() => checkAvailabilityManually(url)}>Check Availability</button>
+    </CardElement>
+  );
+
+}
+
+export function MainApp() {
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center bg-base-200">
+      
+      <AppAvailabilityCheckerCard name="pgadmin via local nginx" url="http://pgadmin.localhost" />
+
+      {/*
+        <AppAvailabilityCheckerCard name="pgadmin via localhost" url="http://localhost:55432" />
+      */}
+      
+      <ThemeSwitcherCard />
+
+    </div>
+  );
+}
+
+createRoot(document.getElementById("root")).render(<MainApp />);
+
+</script>
+</html>
