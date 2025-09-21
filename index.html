@@ -202,8 +202,12 @@ export function AppAvailabilityCheckerCard({ name, url }) {
 export function MainApp() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-base-200">
+
+      <AppAvailabilityCheckerCard name="nginx" url="http://localhost" />
       
-      <AppAvailabilityCheckerCard name="pgadmin via local nginx" url="http://pgadmin.localhost" />
+      <AppAvailabilityCheckerCard name="pgadmin via nginx" url="http://pgadmin.localhost" />
+
+      <AppAvailabilityCheckerCard name="adminer via nginx" url="http://adminer.localhost" />
 
       {/*
         <AppAvailabilityCheckerCard name="pgadmin via localhost" url="http://localhost:55432" />
